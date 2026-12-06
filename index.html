@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sockets</title>
+</head>
+
+<body>
+    <h1>Web socket demo</h1>
+
+    <div>
+        <input type="text" placeholder="type your message here" id="inp-message" />
+        <button id="message-sent-btn">Send</button>
+        <ul id="message-box-holder"></ul>
+    </div>
+    <script>
+        //DOM :-
+
+        const messageInput = document.getElementById("inp-message");
+        const btn = document.getElementById("message-sent-btn");
+        const messageContainer = document.getElementById("message-box-holder");
+
+        //here i initaite the websocket connection
+        const { port } = window.location;
+        const connection = new WebSocket(`ws://localhost:${port}`); // this particular line is used to make a websocket client
+
+        connection.onopen = () => {
+            connection.onmessage = (message) => {
+                const rawData = message.data;
+                const parseData = JSON.parse(rawData);
+                const text = parseData.message;
+                // console.log("The text is :- ", text)
+                const li = document.createElement("li");
+                li.innerText = text;
+                messageContainer.appendChild(li)
+            };
+            btn.addEventListener("click", (event) => {
+                const messageValue = messageInput.value;
+                connection.send(JSON.stringify({ message: messageValue }));
+            });
+        };
+    </script>
+</body>
+
+</html>
